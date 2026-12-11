@@ -31,8 +31,9 @@ function render({focus=false}={}){
  const routes=new Set(['home','learn','fix','workflows','reference','about',...lessons.map(x=>'lesson/'+x.id),...recipes.map(x=>'recipe/'+x.id),...workflows.map(x=>'workflow/'+x.id)]);
  if(!routes.has(route))route='not-found';
  const [type,id]=route.split('/');
- const views={home:()=>home({completed}),learn:()=>learn({completed}),fix:()=>fix({draft,activeFilter,triage}),workflows:()=>pageHead('WORKFLOWS / ONE TASK AT A TIME','Turn understanding into a next step.','Practical sequences with prerequisites, effects and a clear finish line.')+`<div class="cards">${workflows.map(workflowCard).join('')}</div>`,reference,about};
- main.innerHTML=type==='lesson'?lesson(id,{completed,answers}):type==='recipe'?recipe(id,{context:draft}):type==='workflow'?workflow(id):!id&&views[type]?views[type]():notFound();
+ const views=new Map([['home',()=>home({completed})],['learn',()=>learn({completed})],['fix',()=>fix({draft,activeFilter,triage})],['workflows',()=>pageHead('WORKFLOWS / ONE TASK AT A TIME','Turn understanding into a next step.','Practical sequences with prerequisites, effects and a clear finish line.')+`<div class="cards">${workflows.map(workflowCard).join('')}</div>`],['reference',reference],['about',about]]);
+ const renderView=!id?views.get(type):null;
+ main.innerHTML=type==='lesson'?lesson(id,{completed,answers}):type==='recipe'?recipe(id,{context:draft}):type==='workflow'?workflow(id):typeof renderView==='function'?renderView():notFound();
  const nav=type==='lesson'?'learn':type==='recipe'?'fix':type==='workflow'?'workflows':type;
  $$('[data-nav]').forEach(a=>{const active=a.dataset.nav===nav;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  const title=type==='lesson'?lessons.find(x=>x.id===id)?.title:type==='recipe'?recipes.find(x=>x.id===id)?.title:type==='workflow'?workflows.find(x=>x.id===id)?.title:({home:'Learn, understand, troubleshoot',learn:'Learn Terraform',fix:'Fix a problem',workflows:'Workflows',reference:'Reference',about:'About & privacy'}[type]);
